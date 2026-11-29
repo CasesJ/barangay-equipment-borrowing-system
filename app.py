@@ -11,7 +11,7 @@ from routes import register_routes
 
 
 class CustomJSONProvider(DefaultJSONProvider):
-    """Serialize date and datetime objects to ISO format in JSON responses."""
+    """Serialize date and datetime objects to ISO format."""
 
     def default(self, o):
         if isinstance(o, (date, datetime)):
@@ -30,23 +30,65 @@ def create_app(config_class=Config):
         if app.config.get("DEBUG"):
             raise RuntimeError("FLASK_DEBUG must be disabled in production.")
         if not app.config.get("SESSION_COOKIE_SECURE"):
-            raise RuntimeError("SESSION_COOKIE_SECURE must be enabled in production.")
+            raise RuntimeError(
+                "SESSION_COOKIE_SECURE must be enabled in production."
+            )
 
-    # Register custom JSON serializer for date/datetime
     app.json = CustomJSONProvider(app)
 
-    # Register global error handling
     @app.errorhandler(Exception)
     def handle_unexpected_error(error):
         """Keep implementation details out of ordinary-user error responses."""
         if isinstance(error, HTTPException):
             return error
-        app.logger.exception("Unexpected application error")
-        if request.path.startswith("/api/"):
-            return jsonify(error="Unable to complete the request. Please try again."), 500
-        return "Unable to complete the request. No changes were saved. Please try again.", 500
 
-    # Register all modular blueprints
+        app.logger.exception("Unexpected application error")
+
+        if request.path.startswith("/api/"):
+            return jsonify(
+                error="Unable to complete the request. Please try again."
+            ), 500
+
+        return (
+            "Unable to complete the request. "
+            "No changes were saved. Please try again.",
+            500,
+        )
+
+    @app.get("/")
+    def local_landing():
+        """Local landing page served by Flask on port 5000."""
+        return """
+        <!doctype html>
+        <html lang="en">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Barangay Equipment Borrowing System</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    max-width: 720px;
+                    margin: 80px auto;
+                    padding: 0 24px;
+                    color: #1f2937;
+                }
+                h1 { color: #166534; }
+                a { color: #2563eb; }
+            </style>
+        </head>
+        <body>
+            <h1>Barangay Equipment Borrowing System</h1>
+            <p>The Flask application is running successfully.</p>
+            <p>
+                Server health:
+                <a href="/api/health">/api/health</a>
+            </p>
+        </body>
+        </html>
+        """
+
+    # Register all modular blueprints after the local root page.
     register_routes(app)
 
     @app.get("/api/health")
@@ -57,10 +99,8 @@ def create_app(config_class=Config):
     return app
 
 
-# Root directory for static asset and template serving
 ROOT = ROOT_DIR
 
-# Default application instance
 app = create_app()
 
 if __name__ == "__main__":
