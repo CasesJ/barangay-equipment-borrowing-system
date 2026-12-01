@@ -118,6 +118,7 @@ html,body { max-width:100%; overflow-x:hidden; } body { min-width:0; } img,svg {
 @media (max-width:520px) { .content:has(.equipment-grid) .top { margin:0 -10px; padding:25px 10px; }.content:has(.equipment-grid) .top h1 { font-size:29px; }.content:has(.equipment-grid) > .panel:has(.equipment-grid) .equipment-grid { grid-template-columns:1fr; }.content:has(.equipment-grid) .equipment-card .equipment-photo { aspect-ratio:2/1; } }
 
 /* My Requests — presentation-only dashboard built from the existing request rows. */
+.requests-help { display:none; }
 .shell:has(.requests-page) .content { max-width:1500px; padding-top:0; }
 .shell:has(.requests-page) .top { min-height:179px; align-items:flex-start; margin:0 -48px 0; padding:49px 48px 25px; background:linear-gradient(100deg,rgb(245 250 255/.96),rgb(229 241 255/.58)),url("/images/equipment-catalog.png") right 20%/520px auto no-repeat; }
 .shell:has(.requests-page) .top::before { content:"⌂   ›   My Requests"; margin:0 0 24px; color:#17396f; font-size:13px; font-weight:800; }.shell:has(.requests-page) .top h1 { color:#102f65; font-size:38px; }.shell:has(.requests-page) .top .eyebrow { display:none; }.shell:has(.requests-page) .top .subtitle { color:#264a84; font-size:16px; }
