@@ -47,7 +47,25 @@ function Shell({ children, session }) {
   const initial = session?.full_name?.trim()?.charAt(0)?.toUpperCase() || "U";
   const dashboard = session?.role?.toLowerCase() === "admin" ? "/dashboard" : "/staff-dashboard";
   const staffDashboard = pathname === "/staff-dashboard";
-  return <div className={`shell ${staffDashboard ? "user-dashboard-shell" : ""}`}><aside className="sidebar"><a className="brand" href={dashboard}><span className="brand-mark"><Icon name="box" size={21} /></span><span>Barangay<span>Equip</span><small>Equipment borrowing portal</small></span></a><nav aria-label="Main navigation">{links.map(([href, label, icon]) => <a className={`nav-link ${pathname === href ? "active" : ""}`} href={href} key={href}><Icon name={icon} />{label}</a>)}</nav><div className="sidebar-bottom"><div className="sidebar-user"><span className="avatar">{initial}</span><span><strong>{session?.full_name}</strong><small>{roleLabel}</small></span></div><a className="nav-link logout" href={proxy("/logout")}><Icon name="logout" />Sign out</a></div></aside><main className="content"><header className="top"><div><p className="welcome-chip"><i />Welcome back!</p><p className="eyebrow">{session?.role === "Admin" ? "Control center" : "Equipment portal"}</p><h1>{pageTitle(pathname)}</h1><p className="subtitle">Manage barangay resources with confidence.</p></div><div className="top-tools"><span className="notification-badge" aria-label="2 notifications">&#128276;<b>2</b></span><div className="user"><span className="avatar">{initial}</span><span><strong>{session?.full_name}</strong><small>{roleLabel} account</small></span></div></div></header><Notice />{children}</main></div>;
+  const userPortal = session?.role?.toLowerCase() === "staff";
+  return <div className={`shell ${staffDashboard ? "user-dashboard-shell" : ""}`}><aside className="sidebar"><a className="brand" href={dashboard}><span className="brand-mark"><Icon name="box" size={21} /></span><span>Barangay<span>Equip</span><small>Equipment borrowing portal</small></span></a><nav aria-label="Main navigation">{links.map(([href, label, icon]) => <a className={`nav-link ${pathname === href ? "active" : ""}`} href={href} key={href}><Icon name={icon} />{label}</a>)}</nav><div className="sidebar-bottom"><div className="sidebar-user"><span className="avatar">{initial}</span><span><strong>{session?.full_name}</strong><small>{roleLabel}</small></span></div><a className="nav-link logout" href={proxy("/logout")}><Icon name="logout" />Sign out</a></div></aside><main className="content"><header className="top"><div><p className="welcome-chip"><i />Welcome back!</p><p className="eyebrow">{session?.role === "Admin" ? "Control center" : "Equipment portal"}</p><h1>{pageTitle(pathname)}</h1><p className="subtitle">Manage barangay resources with confidence.</p></div><div className="top-tools"><Notifications enabled={userPortal} /><div className="user"><span className="avatar">{initial}</span><span><strong>{session?.full_name}</strong><small>{roleLabel} account</small></span></div></div></header><Notice />{children}</main></div>;
+}
+
+function Notifications({ enabled }) {
+  const [approved, setApproved] = useState([]), [open, setOpen] = useState(false), [seen, setSeen] = useState([]);
+  useEffect(() => {
+    if (!enabled) { setApproved([]); return; }
+    const storageKey = "barangayequip_seen_approved_requests";
+    try { setSeen(JSON.parse(sessionStorage.getItem(storageKey) || "[]")); } catch { setSeen([]); }
+    let active = true;
+    const load = () => getJSON("/api/staff/requests").then(rows => { if (active) setApproved(rows.filter(row => row.status === "Approved")); }).catch(() => {});
+    load(); const timer = window.setInterval(load, 30000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [enabled]);
+  if (!enabled) return null;
+  const unseen = approved.filter(row => !seen.includes(row.borrowing_id));
+  const markSeen = () => { const next = [...new Set([...seen, ...approved.map(row => row.borrowing_id)])]; setSeen(next); sessionStorage.setItem("barangayequip_seen_approved_requests", JSON.stringify(next)); };
+  return <div className="notifications"><button className="notification-badge" type="button" aria-label={`${unseen.length} approved request notifications`} onClick={() => setOpen(!open)}>🔔{unseen.length > 0 && <b>{unseen.length}</b>}</button>{open && <div className="notification-menu"><header><strong>Notifications</strong>{unseen.length > 0 && <button type="button" onClick={markSeen}>Mark all read</button>}</header>{approved.length ? approved.map(row => <a href="/staff/requests" key={`${row.borrowing_id}-${row.equipment_name}`} onClick={markSeen}><span>✓</span><div><strong>Request approved</strong><small>{row.equipment_name} is ready for release.</small><small>{prettyDate(row.request_date)}</small></div></a>) : <p>No approved requests yet.</p>}</div>}</div>;
 }
 
 function pageTitle(path) {
