@@ -2,19 +2,19 @@
 
 ## Purpose
 
-This application manages barangay-owned reusable equipment and the full borrowing lifecycle: inventory, borrower records, requests, releases, returns, reports, and accountability logging. It is a server-rendered Flask application backed by MySQL.
+BarangayEquip manages barangay-owned reusable equipment and the full borrowing lifecycle: inventory, borrower records, requests, releases, returns, reports, and accountability logging. The current system uses a Next.js web portal, a Flask API/session backend, and Supabase PostgreSQL.
+
+The browser is served by Next.js. It sends same-origin requests to `/api/proxy/*`; that route handler forwards the authenticated Flask session to the backend. Flask applies role checks, validation, borrowing rules, and audit logging, then accesses Supabase through the Data API and approved transactional RPC functions.
 
 ## Quick start
 
-1. Install dependencies: `pip install -r requirements.txt`.
-2. Ensure MySQL is running and create/configure the `barangay_equipment_db` database with the tables listed below.
-3. Set configuration through environment variables when needed:
-   - `FLASK_SECRET_KEY`
-   - `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`
-4. Start the application: `python app.py`.
-5. Open `http://127.0.0.1:5000`.
+1. Install backend dependencies: `pip install -r requirements.txt`.
+2. Configure `FLASK_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`), and `FRONTEND_URL=http://localhost:3000` in `.env`.
+3. Start Flask: `python app.py`.
+4. In `frontend/`, run `npm install`, set `FLASK_API_URL=http://127.0.0.1:5000`, then run `npm run dev`.
+5. Open the portal at `http://localhost:3000`.
 
-Default connection values are `127.0.0.1:3306`, database `barangay_equipment_db`, user `root`, and an empty password. Replace the default Flask secret before deployment.
+The required schema and transactional RPC functions are in `supabase/migrations/`. Do not use the private Supabase key in browser code.
 
 ## Roles and permissions
 
@@ -72,8 +72,8 @@ The `borrowings` status values used by the application are `Pending`, `Approved`
 | Area | Page | Read API |
 | --- | --- | --- |
 | Authentication | `/`, `/signup`, `/about` | `/api/session` |
-| Admin dashboard | `/dashboard` | None |
-| Staff dashboard | `/staff-dashboard` | None |
+| Admin dashboard | `/dashboard` | `/api/equipment`, `/api/admin/borrowing-requests`, `/api/borrowers` |
+| User dashboard | `/staff-dashboard` | `/api/staff/equipment`, `/api/staff/requests`, `/api/staff/borrowed-items` |
 | Equipment | `/equipment` | `/api/equipment` |
 | Borrowers | `/borrowers` | `/api/borrowers` |
 | Direct borrowings | `/borrowings` | `/api/borrowable-equipment` |
@@ -89,21 +89,42 @@ The `borrowings` status values used by the application are `Pending`, `Approved`
 
 | Location | Responsibility |
 | --- | --- |
-| `app.py` | Application factory, JSON date serialization, error handling, and startup. |
-| `config.py` | Environment-based Flask and MySQL configuration. |
+| `app.py` | Flask application setup, JSON date serialization, error handling, and startup. |
+| `config.py` | Environment-based Flask, Supabase, session, and frontend-origin configuration. |
 | `auth.py` | Session guards, role checks, password-strength rule, and redirects. |
-| `database.py` | MySQL connection context manager, audit helper, and shared status SQL. |
-| `services.py` | Stock release/return transactions, reservation checks, and dashboard metrics. |
+| `database.py` | Supabase Data API/RPC client helpers and audit logging. |
+| `services.py` | Stock release/return business workflows, reservation checks, and dashboard metrics. |
 | `validators.py` | Server-side parsing and validation for equipment, borrowers, loans, requests, and returns. |
 | `routes/` | Flask API, session, validation, and form-action blueprints. |
-| `frontend/` | Next.js pages, styling, and same-origin Flask API proxy. |
+| `frontend/app/[[...path]]/page.jsx` | Next.js client portal: authentication, dashboards, equipment catalog, request dialog, tables, and forms. |
+| `frontend/app/globals.css` | Responsive user/admin portal styling. |
+| `frontend/app/api/proxy/[...path]/route.js` | Same-origin proxy that forwards requests and session cookies to Flask. |
+| `supabase/migrations/` | Supabase PostgreSQL schema and transactional RPC migrations. |
 | `tests/` | Route, authentication, validation, service, and return-flow tests. |
+
+## Current portal experience
+
+The current frontend is a responsive Next.js interface with separate Admin and User navigation. The User portal includes:
+
+- A compact dashboard with live counts for available equipment, pending/approved requests, and currently borrowed items.
+- A visual equipment catalog and borrowing-request modal that submits the existing Flask form action.
+- A request-history page with totals calculated from the signed-in user’s own request records.
+- Personal borrowed-item and profile pages.
+
+The Admin portal preserves inventory, borrower, direct-loan, request-review, return, report, and audit workflows. UI changes must keep the existing Flask endpoints, form actions, and RBAC restrictions intact.
+
+## Deployment
+
+- The frontend is deployed on Vercel from the repository `main` branch.
+- Vercel must have `FLASK_API_URL` set to the HTTPS Flask backend origin.
+- The Flask backend needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`), `FLASK_SECRET_KEY`, and the production `FRONTEND_URL`.
+- Run `npm run build` in `frontend/` before publishing frontend changes and run `pytest` from the repository root for backend changes.
 
 ## Security and integrity notes
 
 - Passwords are hashed with Werkzeug; the password rule requires uppercase, lowercase, number, and symbol characters.
 - Validate inputs on the server even when the browser also validates them.
-- Multi-step release and return actions use database transactions and row locks (`FOR UPDATE`) to avoid concurrent stock errors.
+- Multi-step release and return actions use Supabase transactional RPC functions to preserve stock consistency.
 - Use `log_audit(...)` for material state changes so the audit trail remains complete.
 - The generic exception handler avoids exposing internal errors to ordinary users. For APIs, it returns a safe error message.
 
@@ -113,7 +134,7 @@ The `borrowings` status values used by the application are `Pending`, `Approved`
 - Keep stock-changing logic in `services.py`, not only in route handlers.
 - Preserve the distinction between request approval (no stock change) and release (stock deduction).
 - Add or update tests in `tests/` whenever business rules change. Run them with `pytest`.
-- Do not commit production secrets. Configure `FLASK_SECRET_KEY` and MySQL credentials in the deployment environment.
+- Do not commit production secrets. Configure `FLASK_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `FLASK_API_URL`, and frontend/backend origins in the deployment environment.
 
 ## Related documentation
 
