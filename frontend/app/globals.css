@@ -159,6 +159,9 @@ html,body { max-width:100%; overflow-x:hidden; } body { min-width:0; } img,svg {
 @media (min-width:1000px) { .content:has(.equipment-grid) > .panel:has(.equipment-grid) .equipment-grid { display:flex; flex-wrap:wrap; justify-content:flex-start; align-content:center; min-height:calc(100vh - 220px); }.content:has(.equipment-grid) .equipment-card { flex:0 1 calc(25% - 10px); } }
 @media (max-width:790px) { .notifications .notification-badge { width:42px; height:42px; font-size:18px; }.notification-menu { right:-56px; } }
 
+/* Audit Trail stays fixed on desktop; only its record-details card scrolls. */
+@media (min-width:1000px) { .shell:has(.audit-trail-page) { height:100vh; overflow:hidden; }.shell:has(.audit-trail-page) .content { display:flex; height:100vh; flex-direction:column; padding-bottom:24px; overflow:hidden; }.shell:has(.audit-trail-page) .top { flex:0 0 auto; }.audit-trail-page { display:flex; min-height:0; flex:1 1 auto; }.audit-trail-panel { display:flex; min-height:0; flex:1 1 auto; flex-direction:column; margin-bottom:0; overflow:hidden; }.audit-trail-panel>.toolbar { flex:0 0 auto; }.audit-log-details { min-height:0; flex:1 1 auto; overflow:auto; overscroll-behavior:contain; }.audit-log-details table { min-width:920px; }.audit-log-details thead { position:sticky; z-index:1; top:0; }.audit-log-details th { box-shadow:0 1px 0 #e5eaf2; } }
+
 /* Keep the request help message out of the user interface without changing request behavior. */
 .requests-page .requests-help { display:none; }
 
