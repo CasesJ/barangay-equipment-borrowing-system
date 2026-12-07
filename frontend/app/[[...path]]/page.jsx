@@ -38,8 +38,26 @@ function Icon({ name, size = 18 }) {
 
 function Notice() {
   const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const message = params.get("message");
-  return message ? <p className="notice" role="status">{message}</p> : null;
+  const [visible, setVisible] = useState(Boolean(message));
+
+  useEffect(() => {
+    setVisible(Boolean(message));
+    if (!message) return;
+    const timer = window.setTimeout(() => setVisible(false), 4500);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
+  const dismiss = () => {
+    setVisible(false);
+    const next = new URLSearchParams(params.toString());
+    next.delete("message");
+    router.replace(next.size ? `${pathname}?${next}` : pathname, { scroll: false });
+  };
+
+  return message && visible ? <div className="notice" role="status"><span>{message}</span><button type="button" onClick={dismiss} aria-label="Dismiss notification"><Icon name="close" size={16} /></button></div> : null;
 }
 
 function useSession() {
@@ -227,7 +245,13 @@ function equipmentImageIndex({ equipment_name = "", category = "" }) {
 function StaffRows({ kind }) {
   const url = kind === "requests" ? "/api/staff/requests" : "/api/staff/borrowed-items";
   const [rows, setRows] = useState([]), [statusFilter, setStatusFilter] = useState(""), [search, setSearch] = useState("");
-  useEffect(() => { getJSON(url).then(setRows).catch(() => setRows([])); }, [url]);
+  useEffect(() => {
+    let active = true;
+    const load = () => getJSON(url).then(data => { if (active) setRows(data); }).catch(() => { if (active) setRows([]); });
+    load();
+    const timer = window.setInterval(load, 10000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [url]);
   const columns = kind === "requests" ? [["Request", x => `#${x.borrowing_id}`], ["Equipment", x => x.equipment_name], ["Quantity", x => x.quantity_borrowed], ["Purpose", x => x.purpose_notes], ["Date Needed", x => prettyDate(x.date_needed)], ["Expected Return", x => prettyDate(x.expected_return_date)], ["Status", x => <Status value={x.status} />]] : [["Loan", x => `#${x.borrowing_id}`], ["Equipment", x => x.equipment_name], ["Borrowed", x => x.quantity_borrowed], ["Returned", x => x.quantity_returned], ["Remaining", x => x.remaining_quantity], ["Expected Return", x => prettyDate(x.expected_return_date)], ["Status", x => <Status value={x.status} />]];
   if (kind === "requests") {
     const count = status => rows.filter(row => row.status === status).length;

@@ -165,6 +165,29 @@ html,body { max-width:100%; overflow-x:hidden; } body { min-width:0; } img,svg {
 /* Keep the request help message out of the user interface without changing request behavior. */
 .requests-page .requests-help { display:none; }
 
+/* My Requests is a fixed desktop workspace: the request records, not the
+   whole page, scroll when there are more rows than fit on screen. */
+@media (min-width:1000px) {
+  .shell:has(.requests-page) { height:100vh; overflow:hidden; }
+  .shell:has(.requests-page) .content { display:flex; height:100vh; flex-direction:column; padding-bottom:18px; overflow:hidden; }
+  .shell:has(.requests-page) .top,
+  .shell:has(.requests-page) .notice { flex:0 0 auto; }
+  .shell:has(.requests-page) .top { margin-bottom:0; }
+  .requests-page { display:flex; min-height:0; flex:1 1 auto; flex-direction:column; padding-top:18px; }
+  .request-stat-grid { flex:0 0 auto; margin-bottom:16px; }
+  .requests-table { display:flex; min-height:0; flex:1 1 auto; flex-direction:column; margin:0; overflow:auto; overscroll-behavior:contain; }
+  .requests-table .request-toolbar { position:sticky; z-index:2; top:0; flex:0 0 auto; background:#fff; }
+  .requests-table table { flex:0 0 auto; }
+  .requests-table thead { position:sticky; z-index:1; top:58px; }
+  .requests-table th { box-shadow:0 1px 0 #e5eaf2; }
+}
+
+/* Submission messages are short-lived toast notifications, with a manual
+   close control for anyone who wants to dismiss them immediately. */
+.notice { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.notice button { display:grid; width:28px; height:28px; flex:0 0 28px; place-items:center; padding:0; border:0; border-radius:7px; color:#166550; background:transparent; }
+.notice button:hover { background:#dff5ea; }
+
 /* Admin dashboard presentation — uses the existing dashboard data and actions. */
 .admin-dashboard-shell .content { max-width:1500px; padding-top:48px; }.admin-dashboard-shell .top { margin-bottom:36px; }.admin-dashboard-shell .welcome-chip { display:none; }.admin-dashboard-shell .top .eyebrow { margin-bottom:11px; color:#2459d6; font-size:11px; letter-spacing:.14em; }.admin-dashboard-shell .top h1 { font-size:40px; }.admin-dashboard-shell .subtitle { margin-top:8px; color:#657ca8; font-size:16px; }.admin-dashboard-shell .user { min-width:172px; padding:10px 13px 10px 8px; border-radius:15px; }.admin-dashboard-shell .avatar { width:40px; height:40px; flex-basis:40px; color:#114481; background:#aee9df; }
 .admin-dashboard-shell .stat-grid { gap:19px; margin-bottom:26px; }.admin-dashboard-shell .stat-card { min-height:120px; padding:20px 22px; border-radius:17px; }.admin-dashboard-shell .stat-icon { width:52px; height:52px; flex-basis:52px; border-radius:15px; }.admin-dashboard-shell .stat-card strong { font-size:30px; }.admin-dashboard-shell .stat-card > .icon:last-child { margin-left:auto; padding:9px; width:38px; height:38px; border-radius:50%; color:#164b9a; background:#f2f6fe; }
