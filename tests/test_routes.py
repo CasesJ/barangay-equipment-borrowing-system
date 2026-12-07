@@ -1,4 +1,6 @@
 """Integration tests for application routes, endpoints, and role guards."""
+from datetime import date, timedelta
+
 import pytest
 from app import create_app
 from config import Config
@@ -15,11 +17,11 @@ def client():
     return app.test_client()
 
 
-def test_legacy_page_urls_forward_to_next_frontend(client):
-    """The API service must forward browser page URLs to the Next.js UI."""
+def test_backend_local_landing_and_legacy_page_urls(client):
+    """The backend retains its local health landing while legacy pages redirect."""
     resp = client.get("/")
-    assert resp.status_code == 302
-    assert resp.headers["Location"].endswith("/")
+    assert resp.status_code == 200
+    assert b"Flask application is running successfully" in resp.data
 
     resp = client.get("/signup.html")
     assert resp.status_code == 302
@@ -126,13 +128,15 @@ def test_staff_request_serializes_dates_for_supabase(client, monkeypatch):
     with client.session_transaction() as sess:
         sess.update(user_id=2, role="User", full_name="Portal User", username="user")
 
+    date_needed = date.today() + timedelta(days=1)
+    expected_return_date = date_needed + timedelta(days=1)
     resp = client.post(
         "/staff/requests/create",
         data={
             "equipment_id": "1",
             "quantity": "2",
-            "date_needed": "2026-10-22",
-            "expected_return_date": "2026-10-23",
+            "date_needed": date_needed.isoformat(),
+            "expected_return_date": expected_return_date.isoformat(),
             "purpose_notes": "Community event",
             "additional_notes": "",
         },
@@ -140,8 +144,8 @@ def test_staff_request_serializes_dates_for_supabase(client, monkeypatch):
 
     assert resp.status_code == 302
     assert submitted["name"] == "api_submit_staff_request"
-    assert submitted["params"]["p_date_needed"] == "2026-10-22"
-    assert submitted["params"]["p_expected_return"] == "2026-10-23"
+    assert submitted["params"]["p_date_needed"] == date_needed.isoformat()
+    assert submitted["params"]["p_expected_return"] == expected_return_date.isoformat()
 
 
 def test_logout(client):
