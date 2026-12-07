@@ -214,9 +214,10 @@ html,body,.shell { width:100%; max-width:100%; overflow-x:hidden; }
 @media (min-width:1000px) {
   .shell:has(.reports-page) { height:100vh; overflow:hidden; }
   .shell:has(.reports-page) .content { height:100vh; padding:18px 48px; overflow:hidden; }
-  .shell:has(.reports-page) .top { min-height:68px; margin-bottom:12px; }
-  .shell:has(.reports-page) .top .welcome-chip { display:none; }
-  .reports-page { height:calc(100vh - 126px); grid-template-rows:minmax(238px, .87fr) minmax(0, 1.13fr); gap:14px; }
+  /* Match the admin dashboard: Reports uses the whole workspace, with no
+     duplicated page title above the reporting controls. */
+  .shell:has(.reports-page) .top { display:none; }
+  .reports-page { height:calc(100vh - 36px); grid-template-rows:minmax(275px, .96fr) minmax(0, 1.04fr); gap:14px; }
   .ai-report-grid,.ai-card,.assistant-body,.summary-body,.report-results { min-height:0; }
   .ai-card { display:flex; flex-direction:column; }
   .ai-banner { min-height:64px; padding:10px 17px; flex:0 0 auto; }
