@@ -144,7 +144,8 @@ function Borrowers() {
 function BorrowedItems() {
   const [rows, setRows] = useState([]), [search, setSearch] = useState("");
   useEffect(() => { getJSON(`/api/returnable-borrowings?search=${encodeURIComponent(search)}`).then(setRows).catch(() => setRows([])); }, [search]);
-  return <section className="panel table-wrap"><div className="toolbar"><input placeholder="Search loan ID or borrower" value={search} onChange={e => setSearch(e.target.value)} /></div><DataTable rows={rows} columns={[["Loan", x => `#${x.borrowing_id}`], ["Borrower", x => x.full_name], ["Borrowed", x => prettyDate(x.borrowed_at)], ["Expected Return", x => prettyDate(x.expected_return_date)], ["Status", x => <Status value={x.status} />]]} actions={() => <a className="text-button" href="/returns/process">Record return</a>} empty="No equipment is currently borrowed." /></section>;
+  const orderedRows = [...rows].sort((first, second) => first.borrowing_id - second.borrowing_id);
+  return <section className="panel table-wrap"><div className="toolbar"><input placeholder="Search loan ID or borrower" value={search} onChange={e => setSearch(e.target.value)} /></div><DataTable rows={orderedRows} columns={[["Loan", x => `#${x.borrowing_id}`], ["Borrower", x => x.full_name], ["Borrowed", x => prettyDate(x.borrowed_at)], ["Expected Return", x => prettyDate(x.expected_return_date)], ["Status", x => <Status value={x.status} />]]} actions={() => <a className="text-button" href="/returns/process">Record return</a>} empty="No equipment is currently borrowed." /></section>;
 }
 
 function Borrowings() {
