@@ -38,4 +38,9 @@ class Config:
     SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax")
     # Flask is API and session middleware only; the browser UI is served by Next.js.
     FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+    # AI credentials stay on the Flask service. They are deliberately not
+    # mirrored in the frontend environment.
+    OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+    OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4.1-mini")
+    AI_REQUEST_TIMEOUT = int(os.environ.get("AI_REQUEST_TIMEOUT", "20"))
     ROOT_DIR = ROOT_DIR
