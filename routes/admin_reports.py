@@ -96,7 +96,8 @@ def _ai_data(filters):
     if not rows:
         raise ValueError("There is no report data matching the current filters.")
     # The model receives the exact filtered rows plus a compact, verifiable total.
-    return {"report_type": filters.get("type", "inventory"), "row_count": len(rows), "rows": rows}
+    safe_rows = [{key: value for key, value in row.items() if key not in {"Contact Number", "Address"}} for row in rows]
+    return {"report_type": filters.get("type", "inventory"), "row_count": len(safe_rows), "rows": safe_rows}
 
 
 @admin_reports_bp.post("/api/reports/assistant")
@@ -106,9 +107,11 @@ def reporting_assistant():
     question = str(body.get("question", "")).strip()
     if not question:
         return jsonify(error="Enter a question for the reporting assistant."), 400
+    if len(question) > 1000:
+        return jsonify(error="Keep the question to 1,000 characters or fewer."), 400
     try:
         data = _ai_data(body.get("filters") or {"type": "inventory"})
-        answer = generate_report_text(api_key=current_app.config["OPENAI_API_KEY"], model=current_app.config["OPENAI_MODEL"], timeout=current_app.config["AI_REQUEST_TIMEOUT"], instruction=f"Answer this administrator question: {question}", data=data)
+        answer = generate_report_text(api_key=current_app.config["GEMINI_API_KEY"], model=current_app.config["GEMINI_MODEL"], timeout=current_app.config["AI_REQUEST_TIMEOUT"], instruction=f"Answer this administrator question: {question}", data=data)
         return jsonify(answer=answer)
     except ValueError as error:
         return jsonify(error=str(error)), 400
@@ -126,7 +129,7 @@ def report_summary():
         data = _ai_data(body.get("filters") or {"type": "inventory"})
         report_title = str(body.get("report_title") or "Equipment Report")
         prompt = f"Write a professional, editable report summary for '{report_title}' dated {date.today().isoformat()}. Include a brief overview, important findings, availability or borrowing observations only when represented by the report, low-stock observations when supported, and a short conclusion. Do not claim unavailable statistics."
-        summary = generate_report_text(api_key=current_app.config["OPENAI_API_KEY"], model=current_app.config["OPENAI_MODEL"], timeout=current_app.config["AI_REQUEST_TIMEOUT"], instruction=prompt, data=data)
+        summary = generate_report_text(api_key=current_app.config["GEMINI_API_KEY"], model=current_app.config["GEMINI_MODEL"], timeout=current_app.config["AI_REQUEST_TIMEOUT"], instruction=prompt, data=data)
         return jsonify(summary=summary, generated_on=date.today().isoformat())
     except ValueError as error:
         return jsonify(error=str(error)), 400
