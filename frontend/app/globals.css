@@ -241,3 +241,6 @@ html,body,.shell { width:100%; max-width:100%; overflow-x:hidden; }
   .report-results th { padding-top:8px; padding-bottom:8px; }
   .report-results tbody tr:nth-child(n+7) { display:none; }
 }
+
+/* Full AI responses open above the fixed dashboard instead of expanding it. */
+.view-ai-answer { margin:6px 0 0; padding:0; border:0; color:#1769e7; background:transparent; font:700 11px "DM Sans",sans-serif; cursor:pointer; }.view-ai-answer:hover { text-decoration:underline; }.ai-answer-modal { width:min(100%,760px); overflow:hidden; }.ai-answer-modal-content { max-height:min(52vh,430px); padding:22px 29px; overflow:auto; color:#1c3d73; background:#f6f9ff; font:14px/1.7 "DM Sans",sans-serif; white-space:pre-wrap; }.ai-answer-modal .request-modal-actions { padding:16px 29px 20px; border-top:1px solid #e6edf8; }
