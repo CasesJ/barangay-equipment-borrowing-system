@@ -74,7 +74,7 @@ function Notifications({ enabled }) {
 }
 
 function pageTitle(path) {
-  const titles = { "/dashboard": "Dashboard", "/staff-dashboard": "Dashboard", "/equipment": "Equipment Management", "/borrowers": "Borrower Management", "/borrowings": "Borrowed Items", "/borrowings/new": "New Borrowing Transaction", "/admin/borrowing-requests": "Borrowing Requests", "/returns": "Equipment Returns", "/reports": "Reports", "/audit-logs": "Audit Trail", "/about": "About", "/staff/equipment": "Browse Equipment", "/staff/requests": "My Borrowing Requests", "/staff/borrowed-items": "My Borrowed Items", "/staff/profile": "My Profile" };
+  const titles = { "/dashboard": "Dashboard", "/staff-dashboard": "Dashboard", "/equipment": "Equipment Management", "/borrowers": "Borrower Management", "/borrowings": "Borrowed Items", "/borrowings/new": "New Borrowing Transaction", "/admin/borrowing-requests": "Borrowing Requests", "/returns": "Returned Items", "/returns/process": "Record Equipment Return", "/reports": "Reports", "/audit-logs": "Audit Trail", "/about": "About", "/staff/equipment": "Browse Equipment", "/staff/requests": "My Borrowing Requests", "/staff/borrowed-items": "My Borrowed Items", "/staff/profile": "My Profile" };
   return titles[path] || "Barangay Equipment Borrowing System";
 }
 
@@ -144,7 +144,7 @@ function Borrowers() {
 function BorrowedItems() {
   const [rows, setRows] = useState([]), [search, setSearch] = useState("");
   useEffect(() => { getJSON(`/api/returnable-borrowings?search=${encodeURIComponent(search)}`).then(setRows).catch(() => setRows([])); }, [search]);
-  return <section className="panel table-wrap"><div className="toolbar"><input placeholder="Search loan ID or borrower" value={search} onChange={e => setSearch(e.target.value)} /><a className="button" href="/borrowings/new"><Icon name="plus" size={17} />New Transaction</a></div><DataTable rows={rows} columns={[["Loan", x => `#${x.borrowing_id}`], ["Borrower", x => x.full_name], ["Borrowed", x => prettyDate(x.borrowed_at)], ["Expected Return", x => prettyDate(x.expected_return_date)], ["Status", x => <Status value={x.status} />]]} actions={() => <a className="text-button" href="/returns">Record return</a>} empty="No equipment is currently borrowed." /></section>;
+  return <section className="panel table-wrap"><div className="toolbar"><input placeholder="Search loan ID or borrower" value={search} onChange={e => setSearch(e.target.value)} /></div><DataTable rows={rows} columns={[["Loan", x => `#${x.borrowing_id}`], ["Borrower", x => x.full_name], ["Borrowed", x => prettyDate(x.borrowed_at)], ["Expected Return", x => prettyDate(x.expected_return_date)], ["Status", x => <Status value={x.status} />]]} actions={() => <a className="text-button" href="/returns/process">Record return</a>} empty="No equipment is currently borrowed." /></section>;
 }
 
 function Borrowings() {
@@ -163,11 +163,17 @@ function Requests() {
   return <section className="panel table-wrap"><div className="toolbar"><input placeholder="Search borrower, equipment, or ID" value={search} onChange={e => setSearch(e.target.value)} /></div><DataTable rows={filtered} columns={[["Request", x => `#${x.borrowing_id}`], ["Borrower", x => x.borrower_name], ["Equipment", x => x.equipment_name], ["Quantity", x => x.quantity_borrowed], ["Needed", x => prettyDate(x.date_needed)], ["Return", x => prettyDate(x.expected_return_date)], ["Status", x => <Status value={x.status} />]]} actions={x => x.status === "Pending" ? <>{action(x, "approve", "Approve")}{action(x, "reject", "Reject")}</> : x.status === "Approved" ? <>{action(x, "release", "Release")}{action(x, "reject", "Cancel")}</> : null} /></section>;
 }
 
-function Returns() {
+function ReturnsProcessor() {
   const [rows, setRows] = useState([]), [filters, setFilters] = useState({ search: "", status: "", date_field: "borrowed", start_date: "", end_date: "", sort: "newest" }), [loan, setLoan] = useState(null), [quantities, setQuantities] = useState({});
   useEffect(() => { getJSON(`/api/returnable-borrowings?${new URLSearchParams(filters)}`).then(setRows).catch(() => setRows([])); }, [filters]);
   const select = async (id) => { try { const next = await getJSON(`/api/borrowings/${id}/items`); setLoan(next); setQuantities({}); } catch { alert("Unable to load transaction."); } };
   return <><section className="panel"><div className="toolbar"><input placeholder="Loan ID, borrower, or equipment" value={filters.search} onChange={e => setFilters({ ...filters, search: e.target.value })} /><select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}><option value="">All outstanding loans</option><option>Active</option><option>Partially Returned</option></select><select value={filters.sort} onChange={e => setFilters({ ...filters, sort: e.target.value })}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="borrower">Borrower name</option><option value="status">Status</option></select></div><DataTable rows={rows} columns={[["ID", x => `#${x.borrowing_id}`], ["Borrower", x => x.full_name], ["Borrowed", x => prettyDate(x.borrowed_at)], ["Expected Return", x => prettyDate(x.expected_return_date)], ["Status", x => x.status]]} actions={x => <button className="text-button" onClick={() => select(x.borrowing_id)}>Select</button>} /></section>{loan && <form className="panel form-stack" action={proxy("/returns/save")} method="post" onSubmit={e => { const items = Object.entries(quantities).filter(([, value]) => Number(value) > 0).map(([id, quantity]) => ({ borrowing_item_id: Number(id), quantity: Number(quantity) })); if (!items.length) { e.preventDefault(); alert("Enter a return quantity."); } }}><h2>Loan #{loan.borrowing_id} — {loan.full_name}</h2><input name="borrowing_id" type="hidden" value={loan.borrowing_id} /><input name="items" type="hidden" value={JSON.stringify(Object.entries(quantities).filter(([, value]) => Number(value) > 0).map(([id, quantity]) => ({ borrowing_item_id: Number(id), quantity: Number(quantity) })))} /><DataTable rows={loan.items} columns={[["Equipment", x => x.equipment_name], ["Borrowed", x => x.quantity_borrowed], ["Returned", x => x.quantity_returned], ["Remaining", x => x.remaining_quantity], ["Return quantity", x => <input type="number" min="0" max={x.remaining_quantity} disabled={!x.remaining_quantity} value={quantities[x.borrowing_item_id] || 0} onChange={e => setQuantities({ ...quantities, [x.borrowing_item_id]: e.target.value })} />]]} /><div className="toolbar"><input name="return_date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /><textarea name="notes" placeholder="Notes (optional)" /><button className="button">Save Return</button><button type="button" className="button secondary" onClick={() => setLoan(null)}>Close</button></div></form>}</>;
+}
+
+function ReturnedItems() {
+  const [rows, setRows] = useState([]), [search, setSearch] = useState("");
+  useEffect(() => { getJSON(`/api/reports?${new URLSearchParams({ type: "returned", search })}`).then(setRows).catch(() => setRows([])); }, [search]);
+  return <section className="panel table-wrap"><div className="toolbar"><input placeholder="Search returned equipment, borrower, or loan ID" value={search} onChange={e => setSearch(e.target.value)} /></div><DataTable rows={rows} columns={[["Loan", x => `#${x["Loan ID"]}`], ["Borrower", x => x.Borrower], ["Equipment", x => x.Equipment], ["Returned", x => x["Quantity Returned"]], ["Return Date", x => prettyDate(x["Return Date"])], ["Status", x => <Status value={x.Status} />]]} empty="No returned equipment records found." /></section>;
 }
 
 function Reports() {
@@ -240,6 +246,8 @@ export default function Page() {
   if (!session.authenticated) { router.replace("/"); return <main className="loading">Redirecting to login…</main>; }
   if (path === "/borrowings") return <Shell session={session}><BorrowedItems /></Shell>;
   if (path === "/borrowings/new") return <Shell session={session}><Borrowings /></Shell>;
+  if (path === "/returns") return <Shell session={session}><ReturnedItems /></Shell>;
+  if (path === "/returns/process") return <Shell session={session}><ReturnsProcessor /></Shell>;
   const content = path === "/dashboard" ? <Dashboard /> : path === "/staff-dashboard" ? <Dashboard staff /> : path === "/equipment" ? <Equipment /> : path === "/borrowers" ? <Borrowers /> : path === "/borrowings" ? <Borrowings /> : path === "/admin/borrowing-requests" ? <Requests /> : path === "/returns" ? <Returns /> : path === "/reports" ? <Reports /> : path === "/audit-logs" ? <Audit /> : path === "/about" ? <About session={session} /> : path === "/staff/equipment" ? <StaffEquipment /> : path === "/staff/requests" ? <StaffRows kind="requests" /> : path === "/staff/borrowed-items" ? <StaffRows kind="borrowed" /> : path === "/staff/profile" ? <Profile session={session} /> : <section className="panel"><p>This page is not available.</p></section>;
   return <Shell session={session}>{content}</Shell>;
 }
