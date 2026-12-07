@@ -235,7 +235,6 @@ function StaffRows({ kind }) {
 function Profile({ session }) { return <section className="panel"><dl className="profile-grid"><dt>Full name</dt><dd>{session.full_name}</dd><dt>Username</dt><dd>{session.username}</dd><dt>Account role</dt><dd>{session.role}</dd></dl></section>; }
 
 function About({ session }) {
-  const dashboard = session.role?.toLowerCase() === "admin" ? "/dashboard" : "/staff-dashboard";
   const features = [["box", "Equipment Management", "Track all equipment in one place."], ["swap", "Borrow & Return System", "Manage borrowing transactions easily."], ["chart", "Reports & Records", "View reports and transaction history."], ["shield", "Secure & Reliable", "Your data is safe and protected."]];
   return <section className="about-page">
     <section className="about-hero">
@@ -246,7 +245,6 @@ function About({ session }) {
       <div className="about-main">
         <article className="about-card overview-card"><header><span><Icon name="bulb" size={24} /></span><h2>System Overview</h2></header><p>The Barangay Equipment Borrowing System is designed to simplify the process of borrowing and managing barangay equipment. It helps administrators keep track of inventory, monitor transactions, and provide better service to residents.</p></article>
         <article className="about-card information-card"><header><span><Icon name="info" size={24} /></span><h2>System Information</h2></header><dl><dt>Version</dt><dd>v1.0.0</dd><dt>Developed For</dt><dd>Barangay Community</dd><dt>Last Updated</dt><dd>December 2025</dd></dl></article>
-        <a className="about-back" href={dashboard}><Icon name="arrow" size={18} />Back to Dashboard</a>
       </div>
       <div className="about-side"><article className="about-card features-card"><header><span><Icon name="star" size={21} /></span><h2>Key Features</h2></header><div>{features.map(([icon, title, description]) => <section key={title}><span className={`feature-icon ${icon}`}><Icon name={icon} size={24} /></span><p><strong>{title}</strong><small>{description}</small></p></section>)}</div></article><article className="about-community"><Icon name="people" size={39} /><div><strong>Together for a Better Barangay</strong><small>Efficient resource management for a more organized and progressive community.</small></div><span aria-hidden="true">☀</span></article></div>
     </div>
