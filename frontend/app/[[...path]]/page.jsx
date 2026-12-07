@@ -24,7 +24,7 @@ async function getJSON(url) {
 
 function Icon({ name, size = 18 }) {
   const paths = {
-    grid: "M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z", box: "M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.5 8-4.5M12 12v9", people: "M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20m15-7a3 3 0 1 0 0-6m-6-1a3 3 0 1 1-6 0", plus: "M12 5v14M5 12h14", inbox: "M4 4h16v13H4zM4 13h4l2 3h4l2-3h4", return: "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 5 5v2", chart: "M4 19V5m0 14h17M8 16v-5m4 5V7m4 9v-7m4 7v-11", clock: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0", info: "M12 16v-5m0-3h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", logout: "M10 17l5-5-5-5m5 5H3m10-7h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5", arrow: "m9 18 6-6-6-6", check: "m5 12 4 4L19 6", close: "M6 6l12 12M18 6 6 18"
+    grid: "M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z", box: "M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5l8 4.5 8-4.5M12 12v9", people: "M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20m15-7a3 3 0 1 0 0-6m-6-1a3 3 0 1 1-6 0", plus: "M12 5v14M5 12h14", inbox: "M4 4h16v13H4zM4 13h4l2 3h4l2-3h4", return: "M9 14 4 9l5-5M4 9h11a5 5 0 0 1 5 5v2", chart: "M4 19V5m0 14h17M8 16v-5m4 5V7m4 9v-7m4 7v-11", clock: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0", info: "M12 16v-5m0-3h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0", logout: "M10 17l5-5-5-5m5 5H3m10-7h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5", arrow: "m9 18 6-6-6-6", check: "m5 12 4 4L19 6", close: "M6 6l12 12M18 6 6 18", star: "m12 3 2.78 5.63 6.22.9-4.5 4.39 1.06 6.2L12 17.24 6.44 20.12 7.5 13.92 3 9.53l6.22-.9L12 3z", shield: "M12 3 20 6v5c0 5-3.4 8.52-8 10-4.6-1.48-8-5-8-10V6l8-3zm-3.1 9.1 2.1 2.1 4.2-4.2", bulb: "M9 18h6m-5 3h4m-6.5-6.2A6.5 6.5 0 1 1 16.5 14.8c-.9.7-1.5 1.7-1.5 2.7h-6c0-1-.6-2-1.5-2.7z", swap: "M7 7h11m0 0-3-3m3 3-3 3M17 17H6m0 0 3 3m-3-3 3-3"
   };
   return <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.info} /></svg>;
 }
@@ -234,7 +234,24 @@ function StaffRows({ kind }) {
 
 function Profile({ session }) { return <section className="panel"><dl className="profile-grid"><dt>Full name</dt><dd>{session.full_name}</dd><dt>Username</dt><dd>{session.username}</dd><dt>Account role</dt><dd>{session.role}</dd></dl></section>; }
 
-function About({ session }) { return <section className="panel"><h2>Barangay Equipment Borrowing System</h2><p className="subtitle">Version 1.0 - equipment, borrowers, borrowing, returns, reports, and audit trail.</p><p>This system helps barangay staff manage reusable equipment and borrowing transactions.</p><p><strong>Logged in as:</strong> {session.full_name}</p><a className="button" href={session.role?.toLowerCase() === "admin" ? "/dashboard" : "/staff-dashboard"}>Back to Dashboard</a></section>; }
+function About({ session }) {
+  const dashboard = session.role?.toLowerCase() === "admin" ? "/dashboard" : "/staff-dashboard";
+  const features = [["box", "Equipment Management", "Track all equipment in one place."], ["swap", "Borrow & Return System", "Manage borrowing transactions easily."], ["chart", "Reports & Records", "View reports and transaction history."], ["shield", "Secure & Reliable", "Your data is safe and protected."]];
+  return <section className="about-page">
+    <section className="about-hero">
+      <div className="about-building" aria-hidden="true"><span className="about-sun" /><span className="about-cloud cloud-one" /><span className="about-cloud cloud-two" /><span className="about-tree tree-one" /><span className="about-tree tree-two" /><div className="about-hall"><i /><b>BARANGAY</b><em /><em /><em /></div></div>
+      <div className="about-hero-copy"><h2>Barangay Equipment Borrowing System</h2><p>A easy-to-use system that helps the barangay manage equipment, track borrowings, and ensure proper use of resources for the community.</p><span><Icon name="shield" size={20} />Transparent <i>•</i> Organized <i>•</i> Community-Focused</span></div>
+    </section>
+    <div className="about-grid">
+      <div className="about-main">
+        <article className="about-card overview-card"><header><span><Icon name="bulb" size={24} /></span><h2>System Overview</h2></header><p>The Barangay Equipment Borrowing System is designed to simplify the process of borrowing and managing barangay equipment. It helps administrators keep track of inventory, monitor transactions, and provide better service to residents.</p></article>
+        <article className="about-card information-card"><header><span><Icon name="info" size={24} /></span><h2>System Information</h2></header><dl><dt>Version</dt><dd>v1.0.0</dd><dt>Developed For</dt><dd>Barangay Community</dd><dt>Last Updated</dt><dd>December 2025</dd></dl></article>
+        <a className="about-back" href={dashboard}><Icon name="arrow" size={18} />Back to Dashboard</a>
+      </div>
+      <div className="about-side"><article className="about-card features-card"><header><span><Icon name="star" size={21} /></span><h2>Key Features</h2></header><div>{features.map(([icon, title, description]) => <section key={title}><span className={`feature-icon ${icon}`}><Icon name={icon} size={24} /></span><p><strong>{title}</strong><small>{description}</small></p></section>)}</div></article><article className="about-community"><Icon name="people" size={39} /><div><strong>Together for a Better Barangay</strong><small>Efficient resource management for a more organized and progressive community.</small></div><span aria-hidden="true">☀</span></article></div>
+    </div>
+  </section>;
+}
 
 function DataTable({ rows, columns, actions, empty = "No records found." }) { return <table><thead><tr>{columns.map(([name]) => <th key={name}>{name}</th>)}{actions && <th>Actions</th>}</tr></thead><tbody>{rows.length ? rows.map((row, index) => <tr key={row.equipment_id || row.borrower_id || row.borrowing_item_id || row.audit_id || `${row.borrowing_id}-${row.equipment_name}-${index}`}>{columns.map(([name, render]) => <td key={name}>{render(row)}</td>)}{actions && <td className="row-actions">{actions(row)}</td>}</tr>) : <tr><td className="empty" colSpan={columns.length + (actions ? 1 : 0)}>{empty}</td></tr>}</tbody></table>; }
 function ObjectTable({ rows }) { if (!rows.length) return <p className="empty">No report records found.</p>; const keys = Object.keys(rows[0]); return <table><thead><tr>{keys.map(key => <th key={key}>{key}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={index}>{keys.map(key => <td key={key}>{esc(row[key])}</td>)}</tr>)}</tbody></table>; }
