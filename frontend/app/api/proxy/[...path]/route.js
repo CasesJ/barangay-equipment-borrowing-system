@@ -1,11 +1,7 @@
-// Vercel production falls back to the deployed Flask service if the project
-// environment variable has not yet been configured. FLASK_API_URL still takes
-// precedence, allowing preview and future production backends to be selected
-// without a code change.
+// Production must be explicitly connected to its own Flask deployment. Do not
+// fall back to a retired backend URL: a missing value must fail closed instead.
 const BACKEND = process.env.FLASK_API_URL || (
-  process.env.NODE_ENV === "production"
-    ? "https://barangay-equipment-api.vercel.app"
-    : "http://127.0.0.1:5000"
+  process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:5000"
 );
 const API_TIMEOUT_MS = 10_000;
 
@@ -16,7 +12,10 @@ async function proxy(request, { params }) {
       { status: 503 }
     );
   }
-  const target = new URL(`/${params.path.join("/")}`, BACKEND);
+  // Route parameters are asynchronous in Next.js 15. Awaiting them also
+  // remains compatible with the current route-handler runtime.
+  const { path } = await params;
+  const target = new URL(`/${path.join("/")}`, BACKEND);
   target.search = new URL(request.url).search;
   const headers = new Headers(request.headers);
   headers.delete("host");

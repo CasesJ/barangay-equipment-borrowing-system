@@ -19,10 +19,12 @@ architecture.
 3. Set this server-only environment variable for both Preview and Production:
 
    ```text
-   FLASK_API_URL=https://your-backend.example.com
+   FLASK_API_URL=https://your-new-backend.example.com
    ```
 
-   Do not use a `NEXT_PUBLIC_` prefix. Preview must point to a separate
+   Do not use a `NEXT_PUBLIC_` prefix. A production build without this value
+   fails closed with a `503` rather than contacting a retired backend URL.
+   Preview must point to a separate
    staging backend (and staging Supabase project) so preview actions cannot
    change production data. Do not put `SUPABASE_SECRET_KEY`,
    `FLASK_SECRET_KEY`, or any database credential in Vercel.
@@ -30,6 +32,17 @@ architecture.
    production backend URL.
 
 ## Flask service
+
+The Flask API can also be deployed as a separate Vercel project. Import the
+repository with the **Root Directory** set to the repository root (not
+`frontend`). Vercel detects the top-level `app.py` Flask application
+automatically; do not add a rewrite that sends `/api/*` somewhere else. Assign
+the resulting production deployment URL to `FLASK_API_URL` in the frontend
+project, then redeploy the frontend project so its proxy receives the value.
+
+The frontend and Flask API must be two distinct Vercel projects: the frontend
+project has `frontend` as its Root Directory, while the API project has the
+repository root as its Root Directory.
 
 Deploy the repository root as a Python web service. A Render configuration is:
 
