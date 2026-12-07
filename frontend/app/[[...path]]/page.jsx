@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-const proxy = (path) => `/api/proxy${path}`;
+const proxy = (path) => `/api/gateway${path}`;
 const adminLinks = [["/dashboard", "Dashboard", "grid"], ["/borrowers", "Borrowers", "people"], ["/admin/borrowing-requests", "Requests", "inbox"], ["/reports", "Reports", "chart"], ["/audit-logs", "Audit Trail", "clock"], ["/about", "About", "info"]];
 const equipmentLinks = [["/equipment", "All Equipment", "box"], ["/borrowings", "Borrowed Items", "clock"], ["/returns", "Returned Items", "return"]];
 const staffLinks = [["/staff-dashboard", "Dashboard", "grid"], ["/staff/equipment", "Browse Equipment", "box"], ["/staff/requests", "My Requests", "inbox"], ["/staff/borrowed-items", "Borrowed Items", "return"], ["/staff/profile", "Profile", "people"]];
