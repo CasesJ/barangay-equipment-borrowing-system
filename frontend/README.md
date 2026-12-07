@@ -9,5 +9,6 @@ This is the React/Next.js frontend for the existing Flask/Supabase backend. It i
 
 All Flask requests pass through `/api/proxy/*`, a Next.js route handler that
 forwards the Flask session cookie and redirects. Set the server-only
-`FLASK_API_URL` for every environment; it must be the HTTPS backend origin in
-Vercel production.
+`FLASK_API_URL` to `http://127.0.0.1:5000` for local development. In Vercel
+Services, the frontend-to-backend service binding injects this value at runtime;
+do not configure a public backend URL or a `NEXT_PUBLIC_` variable.

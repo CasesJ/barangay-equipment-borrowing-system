@@ -1,5 +1,5 @@
-// Production must be explicitly connected to its own Flask deployment. Do not
-// fall back to a retired backend URL: a missing value must fail closed instead.
+// Vercel Services injects FLASK_API_URL through the frontend-to-backend service
+// binding. Local development uses the Flask server directly.
 const BACKEND = process.env.FLASK_API_URL || (
   process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:5000"
 );
@@ -8,7 +8,7 @@ const API_TIMEOUT_MS = 10_000;
 async function proxy(request, { params }) {
   if (!BACKEND) {
     return Response.json(
-      { error: "The API service is not configured." },
+      { error: "The internal API service is not configured." },
       { status: 503 }
     );
   }
