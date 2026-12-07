@@ -20,6 +20,13 @@
   },
   "rewrites": [
     {
+      "source": "/api/proxy/(.*)",
+      "destination": {
+        "service": "frontend",
+        "path": "/api/proxy/$1"
+      }
+    },
+    {
       "source": "/(.*)",
       "destination": {
         "service": "frontend"
